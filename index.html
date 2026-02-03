@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AundoOS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: #000;
+            color: #fff;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: fixed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .phone-container {
+            width: 100%;
+            height: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+
+        @media (min-width: 431px) {
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            }
+            .phone-container {
+                border-radius: 40px;
+                height: 92vh;
+                max-height: 900px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8),
+                            inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+                border: 12px solid #111;
+            }
+        }
+
+        /* ЭКРАН ЗАГРУЗКИ */
+        .boot-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000000 0%, #0a0a0a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+        }
+
+        .boot-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .boot-logo-container {
+            position: relative;
+            margin-bottom: 60px;
+            z-index: 2;
+        }
+
+        .boot-logo {
+            font-size: 5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, 
+                #4CAF50 0%, 
+                #2196F3 50%, 
+                #9C27B0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -2px;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .originos-loader {
+            width: 80%;
+            max-width: 280px;
+            margin-top: 40px;
+            z-index: 2;
+        }
+
+        .loader-text {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .originos-progress {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 1px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .originos-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, 
+                #4CAF50 0%, 
+                #2196F3 50%, 
+                #9C27B0 100%);
+            width: 0%;
+            border-radius: 1px;
+            transition: width 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 30px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+
+        .dot:nth-child(1) { animation-delay: 0s; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dotPulse {
+            0%, 100% { 
+                background: rgba(255, 255, 255, 0.2); 
+                transform: scale(1);
+            }
+            50% { 
+                background: #4CAF50; 
+                transform: scale(1.3);
+            }
+        }
+
+        /* ВСЕ ОСТАЛЬНЫЕ ЭКРАНЫ */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: screenFadeIn 0.5s ease;
+        }
+
+        @keyframes screenFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .screen-content {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* СТИЛИ КАРТОЧЕК */
+        .origin-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .origin-icon {
+            font-size: 4.5rem;
+            margin-bottom: 25px;
+        }
+
+        .android-icon {
+            color: #4CAF50;
+            animation: iconGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes iconGlow {
+            from { filter: drop-shadow(0 0 5px rgba(76, 175, 80, 0.3)); }
+            to { filter: drop-shadow(0 0 20px rgba(76, 175, 80, 0.6)); }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff 0%, #4CAF50 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        /* КНОПКИ */
+        .origin-btn {
+            padding: 18px 32px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            box-shadow: 0 8px 32px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* АНИМАЦИЯ ЗАЛИВКИ */
+        .fill-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            z-index: 9999;
+            transition: height 0.8s ease;
+        }
+
+        /* PIN-ПАД */
+        .pin-container {
+            width: 100%;
+            margin: 30px 0;
+        }
+
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .pin-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .pin-dot.filled {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            transform: scale(1.2);
+        }
+
+        .pin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .pin-btn {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        /* ФОРМЫ */
+        .origin-input {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-size: 1.1rem;
+            margin: 15px 0;
+        }
+
+        /* ДОМАШНИЙ ЭКРАН */
+        .home-screen {
+            padding: 0;
+            background: #000;
+        }
+
+        .status-bar {
+            width: 100%;
+            padding: 15px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .apps-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 30px 20px;
+            width: 100%;
+        }
+
+        .app-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .app-name {
+            font-size: 0.8rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+        .dock {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ЭКРАН БЛОКИРОВКИ */
+        .lock-screen {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1550684376-efcbd6e3f031?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .lock-content {
+            width: 100%;
+            text-align: center;
+            margin-top: 30vh;
+        }
+
+        .lock-time {
+            font-size: 5rem;
+            font-weight: 300;
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+        }
+
+        .lock-date {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40vh;
+        }
+
+        .unlock-hint {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 374px) {
+            .boot-logo { font-size: 4rem; }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.5rem; }
+            .origin-card { padding: 20px; }
+            .apps-grid { gap: 15px; }
+            .app-icon { width: 55px; height: 55px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="fill-animation" id="fillAnimation"></div>
+    
+    <div class="phone-container">
+        <!-- ЭКРАН ЗАГРУЗКИ -->
+        <div class="boot-screen" id="bootScreen">
+            <div class="boot-logo-container">
+                <div class="boot-logo">Aundo</div>
+            </div>
+            
+            <div class="originos-loader">
+                <div class="loader-text">Загрузка системы</div>
+                <div class="originos-progress">
+                    <div class="originos-progress-fill" id="progressFill"></div>
+                </div>
+                <div class="loading-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+            
+            <div style="position: absolute; bottom: 40px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.4);">
+                Powered by AundoOS
+            </div>
+        </div>
+
+        <!-- ЭКРАН ПРИВЕТСТВИЯ -->
+        <div class="screen" id="welcomeScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <div class="origin-icon">
+                        <i class="fab fa-android android-icon"></i>
+                    </div>
+                    <h1>
+                        Приветствуем в<br>
+                        <span style="color:#4CAF50">AundoOS</span>
+                    </h1>
+                    <p class="subtitle">Операционная система нового поколения</p>
+                </div>
+                <button class="origin-btn btn-primary" onclick="nextScreen('featuresScreen')">
+                    Начать <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ФУНКЦИИ -->
+        <div class="screen" id="featuresScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Уникальные функции</h2>
+                    <p class="subtitle">Откройте для себя новые возможности</p>
+                    <div style="font-size: 3rem; color: #4CAF50; margin: 25px 0;">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <button class="origin-btn btn-primary" onclick="nextScreen('fingerprintIntroScreen')">
+                    Далее <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ОТПЕЧАТОК ПАЛЬЦА -->
+        <div class="screen" id="fingerprintIntroScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Вход по отпечатку</h2>
+                    <p class="subtitle">Мгновенная и безопасная разблокировка</p>
+                    <div style="font-size: 5rem; color: #4CAF50; margin: 25px 0;">
+                        <i class="fas fa-fingerprint"></i>
+                    </div>
+                    <p class="subtitle">Хотите настроить?</p>
+                </div>
+                <div class="btn-group">
+                    <button class="origin-btn" style="background: rgba(255,255,255,0.1);" 
+                            onclick="nextScreen('welcomeScreen')">
+                        Позже
+                    </button>
+                    <button class="origin-btn btn-primary" onclick="enableFingerprint()">
+                        Настроить
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- НАСТРОЙКА ОТПЕЧАТКА -->
+        <div class="screen" id="fingerprintSetupScreen">
+            <div class="screen-content">
+                <h2>Настройка отпечатка</h2>
+                <p class="subtitle">Приложите палец к сенсору 5 раз</p>
+                
+                <div id="fingerprintSteps" style="width:100%; margin:25px 0;"></div>
+                
+                <div class="originos-progress" style="width: 80%;">
+                    <div class="originos-progress-fill" id="fingerprintProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ИМЯ ОТПЕЧАТКА -->
+        <div class="screen" id="fingerprintNameScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Название отпечатка</h2>
+                    <p class="subtitle">Дайте имя вашему отпечатку пальца</p>
+                    <input type="text" class="origin-input" id="fingerprintName" value="Палец 1">
+                </div>
+                <button class="origin-btn btn-primary" onclick="saveFingerprintName()">
+                    Сохранить <i class="fas fa-check"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- PIN-КОД -->
+        <div class="screen" id="pinSetupScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>PIN-код</h2>
+                    <p class="subtitle">Создайте 4-значный код для защиты</p>
+                    
+                    <div class="pin-container">
+                        <div class="pin-display" id="pinDisplay">
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                        </div>
+                        
+                        <div class="pin-grid" id="pinGrid"></div>
+                    </div>
+                </div>
+                <button class="origin-btn btn-primary" id="confirmPinBtn" disabled onclick="confirmPin()">
+                    Подтвердить <i class="fas fa-lock"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- GOOGLE АККАУНТ -->
+        <div class="screen" id="googleLoginScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Аккаунт Google</h2>
+                    <p class="subtitle">Войдите для доступа ко всем сервисам</p>
+                    
+                    <input type="email" class="origin-input" placeholder="Email или телефон">
+                    <input type="password" class="origin-input" placeholder="Пароль">
+                    
+                    <div style="margin: 20px 0; text-align: left; width: 100%;">
+                        <input type="checkbox" id="terms" style="margin-right: 10px;">
+                        <label for="terms" style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);">
+                            Принимаю условия
+                        </label>
+                    </div>
+                </div>
+                <button class="origin-btn btn-primary" onclick="nextScreen('backupScreen')">
+                    Войти <i class="fab fa-google"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- РЕЗЕРВНАЯ КОПИЯ -->
+        <div class="screen" id="backupScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Перенос данных</h2>
+                    <p class="subtitle">Перенесите данные со старого устройства</p>
+                    
+                    <div style="display: flex; align-items: center; justify-content: center; margin: 30px 0;">
+                        <div id="oldPhone" style="font-size: 3rem; color: #4CAF50;">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div style="font-size: 2rem; color: #4CAF50; margin: 0 20px;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        <div id="newPhone" style="font-size: 3rem; color: #666;">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                    </div>
+                    
+                    <p class="subtitle">Поднесите устройства друг к другу</p>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="origin-btn" style="background: rgba(255,255,255,0.1);" 
+                            onclick="nextScreen('languageScreen')">
+                        Пропустить
+                    </button>
+                    <button class="origin-btn btn-primary" onclick="startTransfer()">
+                        Начать перенос
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЯЗЫК -->
+        <div class="screen" id="languageScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Выбор языка</h2>
+                    <p class="subtitle">Выберите предпочитаемый язык</p>
+                    
+                    <div style="width:100%; padding:20px; background:rgba(255,255,255,0.05); 
+                         border-radius:16px; margin-top:20px; border:2px solid #4CAF50;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>Русский</span>
+                            <i class="fas fa-check" style="color:#4CAF50;"></i>
+                        </div>
+                    </div>
+                </div>
+                <button class="origin-btn btn-primary" onclick="nextScreen('nameScreen')">
+                    Продолжить <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ИМЯ -->
+        <div class="screen" id="nameScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Ваше имя</h2>
+                    <p class="subtitle">Как к вам обращаться?</p>
+                    
+                    <input type="text" class="origin-input" id="userName" placeholder="Введите ваше имя">
+                    
+                    <p class="subtitle" style="margin-top: 20px;">
+                        Будет отображаться как:<br>
+                        <span id="namePreview" style="color: #4CAF50; font-weight: 600;">Телефон пользователя</span>
+                    </p>
+                </div>
+                <button class="origin-btn btn-primary" onclick="saveUserName()">
+                    Сохранить <i class="fas fa-user"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- УСТАНОВКА -->
+        <div class="screen" id="setupScreen">
+            <div class="screen-content">
+                <div class="origin-card">
+                    <h2>Настройка системы</h2>
+                    <p class="subtitle">Оптимизация под ваши предпочтения</p>
+                    
+                    <div style="width:100%; margin:40px 0;">
+                        <div class="originos-progress">
+                            <div class="originos-progress-fill" id="setupProgress"></div>
+                        </div>
+                        <div id="setupStatus" style="margin-top:15px; color:rgba(255,255,255,0.7);">
+                            Инициализация...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН БЛОКИРОВКИ -->
+        <div class="screen lock-screen" id="lockScreen">
+            <div class="status-bar">
+                <div id="lockTime" class="time">--:--</div>
+                <div>
+                    <i class="fas fa-signal" style="margin: 0 5px;"></i>
+                    <i class="fas fa-wifi" style="margin: 0 5px;"></i>
+                    <i class="fas fa-battery-full" style="margin: 0 5px;"></i>
+                </div>
+            </div>
+            <div class="lock-content">
+                <div class="lock-time" id="currentTime">00:00</div>
+                <div class="lock-date" id="currentDate">Понедельник, 1 января</div>
+                <div class="unlock-hint">
+                    Свайпните для разблокировки
+                    <i class="fas fa-arrow-up" style="display:block; margin-top:10px; font-size:1.5rem;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ДОМАШНИЙ ЭКРАН -->
+        <div class="screen home-screen" id="homeScreen">
+            <div class="status-bar">
+                <div id="homeTime" class="time">--:--</div>
+                <div>
+                    <i class="fas fa-signal" style="margin: 0 5px;"></i>
+                    <i class="fas fa-wifi" style="margin: 0 5px;"></i>
+                    <i class="fas fa-battery-full" style="margin: 0 5px;"></i>
+                </div>
+            </div>
+            <div class="apps-grid" id="appsGrid"></div>
+            <div class="dock">
+                <div class="app" onclick="openApp('phone')">
+                    <div class="app-icon" style="background: #4CAF50;">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="app-name">Телефон</div>
+                </div>
+                <div class="app" onclick="openApp('chrome')">
+                    <div class="app-icon" style="background: #4285F4;">
+                        <i class="fab fa-chrome"></i>
+                    </div>
+                    <div class="app-name">Chrome</div>
+                </div>
+                <div class="app" onclick="openApp('calculator')">
+                    <div class="app-icon" style="background: #FF9800;">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="app-name">Калькулятор</div>
+                </div>
+                <div class="app" onclick="openApp('settings')">
+                    <div class="app-icon" style="background: #757575;">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="app-name">Настройки</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentScreen = 'bootScreen';
+        let userPin = '';
+        let userName = 'Пользователь';
+        
+        // Плавная загрузка системы
+        function startBootSequence() {
+            const progressFill = document.getElementById('progressFill');
+            const bootScreen = document.getElementById('bootScreen');
+            
+            console.log("Начало загрузки системы...");
+            
+            // Анимация прогресса
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 1;
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    console.log("Загрузка завершена, переход к приветствию...");
+                    
+                    // Плавное исчезновение экрана загрузки
+                    bootScreen.classList.add('fade-out');
+                    
+                    // Показываем экран приветствия
+                    setTimeout(() => {
+                        bootScreen.style.display = 'none';
+                        nextScreen('welcomeScreen');
+                    }, 800);
+                }
+            }, 30); // 3 секунды на загрузку
+        }
+        
+        // Переключение экранов
+        function nextScreen(screenId) {
+            console.log(`Переход на экран: ${screenId}`);
+            
+            // Скрываем текущий активный экран
+            document.querySelectorAll('.screen.active').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Показываем новый экран
+            const nextScreen = document.getElementById(screenId);
+            if (nextScreen) {
+                nextScreen.classList.add('active');
+                currentScreen = screenId;
+                
+                // Особые действия для некоторых экранов
+                switch(screenId) {
+                    case 'fingerprintSetupScreen':
+                        setTimeout(startFingerprintSetup, 300);
+                        break;
+                    case 'setupScreen':
+                        setTimeout(startSetupProcess, 300);
+                        break;
+                    case 'lockScreen':
+                        updateTime();
+                        initSwipe();
+                        break;
+                }
+            }
+        }
+        
+        // Настройка отпечатка пальца
+        function startFingerprintSetup() {
+            const container = document.getElementById('fingerprintSteps');
+            const progress = document.getElementById('fingerprintProgress');
+            
+            container.innerHTML = '';
+            
+            // Создаем 5 шагов
+            for (let i = 1; i <= 5; i++) {
+                const step = document.createElement('div');
+                step.style.cssText = `
+                    padding: 20px;
+                    background: rgba(255,255,255,0.05);
+                    border-radius: 16px;
+                    margin: 10px 0;
+                    opacity: 0.3;
+                    display: flex;
+                    align-items: center;
+                    transition: all 0.3s ease;
+                `;
+                step.id = `step${i}`;
+                step.innerHTML = `
+                    <i class="fas fa-fingerprint" style="color:#4CAF50; margin-right:15px; font-size:1.5rem;"></i>
+                    <span>Приложите палец (${i}/5)</span>
+                `;
+                container.appendChild(step);
+            }
+            
+            // Пошаговая анимация
+            let currentStep = 0;
+            const animateStep = () => {
+                if (currentStep > 0) {
+                    const step = document.getElementById(`step${currentStep}`);
+                    step.style.opacity = '1';
+                    step.style.background = 'rgba(76, 175, 80, 0.1)';
+                    step.style.borderLeft = '4px solid #4CAF50';
+                    
+                    progress.style.width = `${(currentStep / 5) * 100}%`;
+                }
+                
+                if (currentStep < 5) {
+                    currentStep++;
+                    setTimeout(animateStep, 1500);
+                } else {
+                    setTimeout(() => {
+                        nextScreen('fingerprintNameScreen');
+                    }, 1000);
+                }
+            };
+            
+            setTimeout(animateStep, 500);
+        }
+        
+        // Инициализация PIN-пада
+        function initPinPad() {
+            const grid = document.getElementById('pinGrid');
+            grid.innerHTML = '';
+            
+            // Цифры 1-9
+            for (let i = 1; i <= 9; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'pin-btn';
+                btn.textContent = i;
+                btn.onclick = () => addPinDigit(i);
+                grid.appendChild(btn);
+            }
+            
+            // Пустая кнопка
+            const empty = document.createElement('div');
+            empty.style.gridColumn = '2';
+            grid.appendChild(empty);
+            
+            // 0
+            const zero = document.createElement('button');
+            zero.className = 'pin-btn';
+            zero.textContent = '0';
+            zero.onclick = () => addPinDigit(0);
+            zero.style.gridColumn = '2';
+            grid.appendChild(zero);
+            
+            // Удаление
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'pin-btn';
+            deleteBtn.innerHTML = '<i class="fas fa-arrow-left"></i>';
+            deleteBtn.onclick = deletePinDigit;
+            grid.appendChild(deleteBtn);
+        }
+        
+        function addPinDigit(digit) {
+            if (userPin.length < 4) {
+                userPin += digit;
+                updatePinDisplay();
+            }
+            
+            if (userPin.length === 4) {
+                document.getElementById('confirmPinBtn').disabled = false;
+            }
+        }
+        
+        function deletePinDigit() {
+            if (userPin.length > 0) {
+                userPin = userPin.slice(0, -1);
+                updatePinDisplay();
+                document.getElementById('confirmPinBtn').disabled = true;
+            }
+        }
+        
+        function updatePinDisplay() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, index) => {
+                if (index < userPin.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+        
+        // Перенос данных
+        function startTransfer() {
+            const oldPhone = document.getElementById('oldPhone');
+            const newPhone = document.getElementById('newPhone');
+            
+            oldPhone.style.animation = 'dotPulse 0.5s infinite';
+            
+            setTimeout(() => {
+                oldPhone.style.animation = 'none';
+                newPhone.style.color = '#4CAF50';
+                
+                setTimeout(() => {
+                    nextScreen('languageScreen');
+                }, 1500);
+            }, 2000);
+        }
+        
+        // Установка системы
+        function startSetupProcess() {
+            const progress = document.getElementById('setupProgress');
+            const status = document.getElementById('setupStatus');
+            
+            const steps = [
+                "Инициализация системы...",
+                "Оптимизация ядра...",
+                "Настройка безопасности...",
+                "Установка приложений...",
+                "Финальная настройка...",
+                "Готово!"
+            ];
+            
+            let currentStep = 0;
+            const updateProgress = () => {
+                if (currentStep < steps.length) {
+                    progress.style.width = `${(currentStep / steps.length) * 100}%`;
+                    status.textContent = steps[currentStep];
+                    currentStep++;
+                    
+                    setTimeout(updateProgress, 800);
+                } else {
+                    // Перезагрузка
+                    setTimeout(() => {
+                        // Показываем экран загрузки
+                        document.getElementById('bootScreen').style.display = 'flex';
+                        document.getElementById('bootScreen').classList.remove('fade-out');
+                        progress.style.width = '0%';
+                        
+                        // Быстрая повторная загрузка
+                        let reload = 0;
+                        const reloadInterval = setInterval(() => {
+                            reload += 2;
+                            progress.style.width = reload + '%';
+                            
+                            if (reload >= 100) {
+                                clearInterval(reloadInterval);
+                                setTimeout(() => {
+                                    document.getElementById('bootScreen').style.display = 'none';
+                                    nextScreen('lockScreen');
+                                }, 500);
+                            }
+                        }, 20);
+                    }, 1000);
+                }
+            };
+            
+            setTimeout(updateProgress, 500);
+        }
+        
+        // Инициализация приложений
+        function initApps() {
+            const grid = document.getElementById('appsGrid');
+            const apps = [
+                { name: "Chrome", icon: "fab fa-google", color: "#4285F4" },
+                { name: "YouTube", icon: "fab fa-youtube", color: "#FF0000" },
+                { name: "Карты", icon: "fas fa-map", color: "#34A853" },
+                { name: "Календарь", icon: "fas fa-calendar", color: "#EA4335" },
+                { name: "Фото", icon: "fas fa-camera", color: "#9C27B0" },
+                { name: "Музыка", icon: "fas fa-music", color: "#FF9800" },
+                { name: "Сообщения", icon: "fas fa-comment", color: "#009688" },
+                { name: "Gmail", icon: "fas fa-envelope", color: "#EA4335" },
+                { name: "Диск", icon: "fas fa-cloud", color: "#4285F4" },
+                { name: "Камера", icon: "fas fa-camera", color: "#FF5722" },
+                { name: "Контакты", icon: "fas fa-address-book", color: "#3F51B5" },
+                { name: "Файлы", icon: "fas fa-folder", color: "#607D8B" }
+            ];
+            
+            apps.forEach(app => {
+                const appDiv = document.createElement('div');
+                appDiv.className = 'app';
+                appDiv.onclick = () => openApp(app.name);
+                appDiv.innerHTML = `
+                    <div class="app-icon" style="background: ${app.color};">
+                        <i class="${app.icon}"></i>
+                    </div>
+                    <div class="app-name">${app.name}</div>
+                `;
+                grid.appendChild(appDiv);
+            });
+        }
+        
+        // Открытие приложений
+        function openApp(name) {
+            switch(name) {
+                case "Калькулятор":
+                    alert("Калькулятор\n\n7 8 9 +\n4 5 6 -\n1 2 3 ×\n0 . = ÷");
+                    break;
+                case "Chrome":
+                    alert("Chrome\n\nДобро пожаловать в браузер!");
+                    break;
+                default:
+                    alert(`Запуск "${name}"`);
+            }
+        }
+        
+        // Обновление времени
+        function updateTime() {
+            const now = new Date();
+            const time = now.getHours().toString().padStart(2, '0') + ':' + 
+                         now.getMinutes().toString().padStart(2, '0');
+            
+            const date = now.toLocaleDateString('ru-RU', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long'
+            });
+            
+            document.getElementById('lockTime').textContent = time;
+            document.getElementById('homeTime').textContent = time;
+            document.getElementById('currentTime').textContent = time;
+            document.getElementById('currentDate').textContent = date;
+        }
+        
+        // Инициализация свайпа
+        function initSwipe() {
+            let startY = 0;
+            
+            document.addEventListener('touchstart', e => {
+                if (currentScreen === 'lockScreen') {
+                    startY = e.touches[0].clientY;
+                }
+            });
+            
+            document.addEventListener('touchend', e => {
+                if (currentScreen === 'lockScreen') {
+                    const endY = e.changedTouches[0].clientY;
+                    if (startY - endY > 100) {
+                        unlockPhone();
+                    }
+                }
+            });
+        }
+        
+        function unlockPhone() {
+            if (userPin) {
+                const enteredPin = prompt("Введите PIN-код:");
+                if (enteredPin === userPin) {
+                    nextScreen('homeScreen');
+                } else {
+                    alert("Неверный PIN");
+                }
+            } else {
+                nextScreen('homeScreen');
+            }
+        }
+        
+        // Запуск при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("DOM загружен, начинаем...");
+            
+            // Инициализация
+            initPinPad();
+            initApps();
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            // Обработчики
+            document.getElementById('userName').addEventListener('input', function() {
+                document.getElementById('namePreview').textContent = 
+                    this.value || 'Телефон пользователя';
+            });
+            
+            // Начинаем загрузку
+            setTimeout(startBootSequence, 100);
+        });
+        
+        // Вспомогательные функции
+        function enableFingerprint() {
+            const fill = document.getElementById('fillAnimation');
+            fill.style.height = '100%';
+            
+            setTimeout(() => {
+                fill.style.height = '0%';
+                setTimeout(() => nextScreen('fingerprintSetupScreen'), 300);
+            }, 800);
+        }
+        
+        function saveFingerprintName() {
+            nextScreen('pinSetupScreen');
+        }
+        
+        function confirmPin() {
+            if (userPin.length === 4) {
+                nextScreen('googleLoginScreen');
+            }
+        }
+        
+        function saveUserName() {
+            const input = document.getElementById('userName');
+            userName = input.value || 'Пользователь';
+            nextScreen('setupScreen');
+        }
+    </script>
+</body>
+</html>
